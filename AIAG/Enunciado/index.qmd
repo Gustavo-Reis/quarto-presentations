@@ -1,0 +1,211 @@
+---
+title: "UGM Race"
+subtitle: "Project assignment: an intelligent agent that drives a race car"
+author: Gustavo Reis, Luís Monteiro
+institution: "Instituto Politécnico de Leiria"
+school: "Universidade de Leiria e Oeste"
+department: "Department of Computer Science"
+degree: "Undergraduate in Games and Multimedia"
+course: "Artificial Intelligence Applied to Games"
+academic-year: "2026/2027 – 1st semester"
+lang: en
+format:
+  html:
+    grid:
+      body-width: 1100px      # Aumenta a área de texto principal (padrão é ~800px)
+      sidebar-width: 200px   # Opcional: reduz a barra lateral esquerda
+      margin-width: 200px    # Opcional: reduz a barra lateral direita (onde fica o TOC)
+    toc: true
+    toc-depth: 3
+    toc-title: "Contents"
+    theme: cosmo
+    css: AIAG_Practical.css
+    code-block-bg: true
+    code-block-border-left: "#4a90d9"
+    highlight-style: github
+    smooth-scroll: true
+    fig-align: center
+---
+
+| {{< meta institution >}}
+| {{< meta school >}}
+| {{< meta department >}}
+| {{< meta degree >}}
+| {{< meta course >}}
+| {{< meta academic-year >}}
+
+![The UGM Race circuit, `Lvl_RaceCircuit`, seen from above. The start/finish straight is at the bottom and the race runs anticlockwise.](images/circuit_top.png){#fig-circuit width=70%}
+
+## Objective
+
+The objective of this project is to develop an **intelligent agent capable of driving a racing car** around a circuit as fast as possible, while racing against another car driven by a rival agent.
+
+You can implement the agent with whatever technique you find most convenient from the following: **Behavior Trees**, **State Trees**, utility AI, or **neural networks**. If you use a neural network for the car controller, you can (and should) train it with **reinforcement learning**, for example through a **genetic algorithm**.
+
+The agent must find its way around the track **using its own sensors**, like a real self-driving car. It has no map of the track: it must sense the road around the car with traces (see @sec-sensing).
+
+The project is provided as an Unreal Engine 5.8 project (Blueprint only). The racing track where the intelligent agent should train and race is `Content/AI/Lvl_RaceCircuit`:
+
+![A perspective view of the circuit.](images/circuit_perspective.png){#fig-circuit-3d width=90%}
+
+## Rules
+
+1. It is strictly forbidden to change anything outside your team's folder. In particular, the car (**`BP_AIRaceCar`**), the base controller (**`BP_VehicleAIController`**), the game mode, the checkpoints and the track **cannot** be changed. Only your team folder is collected for the tournament, so changes anywhere else will not be used.
+2. Your agent must navigate with **its own sensing** (traces from the car). Steering towards checkpoint positions (`Next Gate`), recording the track into waypoint lists, or using any other pre-computed track data is **not allowed**.
+3. The race is **1 lap**. Each car must pass **every checkpoint in order**. Checkpoints are only there for the referee (anti-cheat). A car that skips one, for example by cutting across the grass, does not get its finish line crossing counted.
+4. **Contact is allowed.** The cars collide physically, so you may block, nudge or bump your opponent, and you should protect your own car from being pushed off the road. A car stops colliding once it has crossed the finish line.
+5. A race ends when both cars finish, **30 s after the winner finishes**, or after **240 s**. A car that does not finish gets 240 s as its race time. If no car finishes, the car with more progress (checkpoints passed, then distance to the next one) wins.
+6. If a car ends up upside down for about 2 seconds, it is put back upright automatically.
+7. **Do not enable extra plugins.** The tournament runs on a copy of the provided project with the same plugins, so a controller that depends on a plugin that is not enabled there will not load, and the team will lose all its races. The **Gameplay State Tree** plugin is already enabled for teams that use State Trees. If your agent really needs another plugin (for example *Learning Agents* or *NNE* for a neural network), ask the teachers well before the deadline.
+8. **Do not rename your team folder** once you have created it (see @sec-folder-name).
+
+### The project folder
+
+In the provided project, the **`Content/AI`** folder contains the following:
+
+![Project Browser.](images/project_content.png){#fig-content width=80%}
+
+
+The **`BP_AIRaceCar`** Blueprint is the car controlled by the intelligent agent. This Blueprint **[cannot]{.underline}** be changed.
+
+The **`BP_VehicleAIController`** is the **base class** for your AI controller and is explained in the next section.
+
+The **`Teams`** folder is where students place their work. Each team, made up of two students, creates there a subfolder with the team's name containing **all** of its AI code and assets. Every Blueprint inside `AI/Teams` that extends `BP_VehicleAIController` is entered into the tournament, so each team folder must contain **only one** controller.
+
+## The AI controller
+
+The Blueprint **`BP_VehicleAIController`** (in `Content/AI`) must be the base class (parent class) of your car controller, so that your controller inherits the code already implemented in it. To create your controller:
+
+1. In the Content Browser, open `Content/AI/Teams/` and create a folder for your team, for example `Teams/RedRockets/`. Choose the name carefully: it cannot change later (see @sec-folder-name).
+2. Right-click in the folder → **Blueprint Class** → **All Classes** → pick **`BP_VehicleAIController`** as the parent. Name it, for example, `BP_RedRocketsAI`.
+3. Open it and, in **Class Defaults → Team**, set:
+   - **Team Name**: the name shown above your car.
+   - **Car Color**: your car's paint colour.
+   - **Car Material** (optional): a full material for the car body. It replaces the colour.
+
+![`BP_VehicleAIController`: The two functions you can override, `OnRaceStarted` and `OnRaceFinished` under category *Students Can Implement*. And the variables students must set for their team.](images/controller_blueprint.png){#fig-controller width=40%}
+
+When the game starts and your controller possesses one of the race cars, the **On Possess** event calls **`ApplyTeamAppearance`**:
+
+![On Possess Event on the BP_VehicleAIController.](images/onPossess.png){#fig-content width=60%}
+
+
+This keeps a reference to the controlled car in the variable **Race Car** (category *Race*, of type `BP_AIRaceCar`), then sets the team name shown above the car and the car's colour or material.
+
+If your controller also implements **Event On Possess**, it **must call the parent's On Possess** (right-click the event node → *Add Call to Parent Function*). Otherwise the code in `BP_VehicleAIController` is not executed: the car reference is never stored, and your car keeps the default colour and name.
+
+`BP_VehicleAIController` also has two empty functions that you can override (*My Blueprint → Functions → Override*):
+
+- **On Race Started**: called by the game mode when the countdown ends (**GO!**).
+- **On Race Finished**: called when your car finishes, or when the race ends.
+
+You can add to your controller any code you find necessary: variables, functions, components, Behavior Trees, State Trees, data assets, and so on. Keep all of it inside your team folder.
+
+### Keep your team folder's name {#sec-folder-name}
+
+Unreal assets refer to each other by their **path**, and the path includes the folder name. For example, your controller refers to your Behavior Tree as `/Game/AI/Teams/RedRockets/BT_RedRockets`. If the folder gets another name, those references break: your controller can no longer find its tree, tasks or helper Blueprints, and it will not drive.
+
+- Never rename or move the team folder, especially not outside the editor (in the file explorer).
+- Never copy assets into it from outside the editor. If you need something from elsewhere in the project, duplicate it *in the editor* into your folder.
+- When you deliver, zip the folder itself (`Content/AI/Teams/RedRockets`, with that exact name). The teachers unzip it into `Content/AI/Teams/` of the tournament project, so it must keep the name it has in your project.
+
+### Controlling the car
+
+The only actions your agent can perform on the car are the following functions of **Race Car**:
+
+| Function | Value | Effect |
+|---|---|---|
+| `SetThrottle(Value)` | 0 to 1 | Accelerates. |
+| `SetBrake(Value)` | 0 to 1 | Brakes; reverses when the car is stopped. |
+| `SetSteering(Value)` | -1 to 1 | Steers left (-1) or right (1). |
+| `SetHandbrake(Enabled)` | true / false | Pulls the handbrake. |
+
+: Functions your agent can call on its car {#tbl-car}
+
+These inputs are ignored until the race starts and after your car finishes. Calling any other function of the car (such as `StartRace`, `FreezeCar` or `SetCarColor`) is not allowed.
+
+![The functions of `BP_AIRaceCar`. Your agent may only call `SetThrottle`, `SetSteering`, `SetBrake` and `SetHandbrake`.](images/car_functions.png){#fig-car width=45%}
+
+Your agent may read the standard actor information of its car (location, rotation, velocity, forward and right vectors) and these variables: `Race Started`, `Finished`, `Gates Passed` and `Finish Time`. It must **not** read `Next Gate`.
+
+### Sensing the track {#sec-sensing}
+
+Your agent has no map of the track: it must **sense** it with line traces (or sphere and box traces) cast from the car:
+
+- Every road piece has the actor tag **`Road`**. A trace straight down that hits an actor where `Actor Has Tag "Road"` is true means "this spot is road". Anything else (the grass) is off-track.
+- The red/white barriers have the tag **`Barrier`**.
+- Traces also hit the other car (it is not tagged `Road`), so you can use them to avoid it, or to attack it.
+
+![The example AI during a race. The green lines are its sensors: a fan of rays, each one tracing down every few metres until it leaves the road. The HUD shows the test mode, the teams on each side of the grid and the race time.](images/race_sensors.png){#fig-sensors}
+
+The project includes an example agent, **`AI/Examples/BP_ExampleAIController`**, that drives only with line traces and laps the circuit in about 115 s. Every frame it:
+
+1. **SenseRoad**: casts 15 rays in a fan in front of the car (the angles are in `Ray Angles`). Along each ray it traces down every few metres and stops at the first spot that is not `Road`, which gives the free road length in each direction. Two side rays measure the room on the left and on the right.
+2. **ChooseDirection**: steers towards the average angle of the longest rays, plus a small push towards the middle of the road.
+3. **DriveCar**: picks a target speed from which it can still brake within the longest free distance (`Brake Decel`, `Min Speed`, `Max Speed`) and sets the throttle and brake. If the car is stuck for 2 s, it reverses for a moment.
+
+Tick **Show Debug** in its Class Defaults to see its rays as green lines. The example does not avoid or attack the other car. Study it, but your agent is expected to **beat it**: better racing lines, smarter braking, overtaking and defending are all yours to invent.
+
+### Testing and training
+
+All the race settings are in the data asset **`AI/AI_Config`**. The game mode reads them when the race starts, so changing the game mode's own Class Defaults has no effect.
+
+![The configuration data asset.](images/config_dataAsset.png){#fig-content width=60%}
+
+
+![The `AI_Config` data asset.](images/ai_config.png){#fig-config width=80%}
+
+To test your agent:
+
+1. Open `AI/AI_Config`, tick **Test Mode** and set **Test Team A** to your controller.
+2. Set **Test Team B** to `BP_ExampleAIController` to race against the example, or clear it to race alone.
+3. Open the level `AI/Lvl_RaceCircuit` and press **Play**. Click in the viewport and press **SPACE** after each race to race again. The cars swap sides between races.
+
+::: {layout-ncol=2}
+![The start: two cars side by side on the grid.](images/race_start.png){#fig-grid}
+
+![The results screen at the end of a test race.](images/race_results.png){#fig-results}
+:::
+
+If you train your agent (for example with a genetic algorithm), you may build your own training setup inside your team folder: your own game mode, a copy of the level, many cars at once, faster time, and so on. The tournament only uses your **controller**, raced on the original track with the original car and game mode, so make sure your trained agent works there.
+
+## UGM Race
+
+After the project delivery, the car controllers submitted by the students compete for the title of **AI RACING TEAM** in a tournament that runs on `Lvl_RaceCircuit`:
+
+- **Group stage**: groups of 3–4 teams; everyone races everyone. Each pairing is raced twice, with the cars swapping sides. A pairing is worth **3 points** for winning both races, **1 point** each for a 1–1, and **0** for losing both. Ties are broken by race wins, then by the lower total time.
+- **Knockout**: the top 2 of each group advance. Each match is 2 races with sides swapped. If it is 1–1, the lower combined time goes through.
+
+The result of the tournament counts for **10%** of the project grade, and the winning team gets **2 extra marks**.
+
+## Report
+
+The report should include:
+
+- The description of the algorithms used.
+- The description of the agent's implementation: its sensors, how it decides where to steer, how fast to go, and how it deals with the other car.
+- The description of the training process (if any) and of how the agent's parameters were tuned.
+- The description of the agent's evaluation process, for example lap times and how many races it finishes against the example AI.
+- Presentation and discussion of the results obtained.
+- Other aspects that you consider relevant for a good understanding and evaluation of the work done.
+
+## Marks
+
+::: {.marks}
+|      |                                       |
+|-----:|---------------------------------------|
+| 25%  | Agent implementation.                 |
+| 20%  | Agent training and tuning.            |
+| 20%  | Performance evaluation.               |
+| 10%  | UGM Race tournament results.          |
+| 25%  | Report.                               |
+:::
+
+## Delivery
+
+1. Deadline for project delivery: **[to be announced]**.
+2. On the day of the delivery, students must give a presentation, no longer than **5 minutes**, explaining the AI controller they implemented.
+3. The project is done in groups of **2 students**. Projects done by groups of more than two students will not be accepted.
+4. The report must use the template available on the course page (Moodle).
+5. Besides the report, deliver your **team folder** (`Content/AI/Teams/<YourTeamName>`) with everything your AI controller needs, as a zip, rar or 7z file. The archive must contain the folder itself, with the same name it has in your project (see @sec-folder-name). The file name must be **`IAAJ_Project_#1_#2`**, where **#1** and **#2** are the student numbers of the group members. The report must be delivered in PDF format, with a file name of the same structure.
+6. The project must be delivered through Moodle. If you have any doubt about the procedure, ask the teachers.
