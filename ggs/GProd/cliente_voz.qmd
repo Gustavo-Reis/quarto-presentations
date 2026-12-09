@@ -1,0 +1,46 @@
+---
+title: "Cliente de voz para o GProd"
+subtitle: "Estudo"
+author: "Gustavo Reis"
+institute: "GETGAIN Solutions"
+format:
+  html:
+    grid:
+      body-width: 1100px      # Aumenta a área de texto principal (padrão é ~800px)
+      sidebar-width: 200px   # Opcional: reduz a barra lateral esquerda
+      margin-width: 200px    # Opcional: reduz a barra lateral direita (onde fica o TOC)
+    toc: true
+    toc-depth: 3
+    code-fold: false
+    theme: cosmo
+---
+
+A Google posiciona o Gemma 4 exatamente para este caso: tem licença Apache 2.0 e permite construir agentes que correm diretamente no dispositivo.
+
+**Stack proposta, 100% local**
+
+- **Modelo:** Gemma 4 E2B ou E4B, as duas variantes otimizadas para telemóvel. O E2B ocupa 2,58 GB.
+- **Motor:** LiteRT-LM, que corre em Android, iOS, web, desktop e IoT. Desempenho: 52 tokens/s em GPU no Android e 56 no iOS, o que chega bem para respostas curtas.
+- **Ouvido:** o Gemma 4 aceita áudio nativamente, por isso pode não precisar de um STT à parte. Vale a pena testar a qualidade em português europeu.
+- **Voz:** usar o TTS nativo do Android ou do iOS, que é gratuito, funciona offline e tem vozes de português europeu.
+
+**Ligação ao GProd (a parte mais inteligente)**
+
+O telemóvel não precisa de correr MCP no sentido completo. A app funciona como cliente MCP leve:
+
+1. Pede `tools/list` ao vosso servidor MCP e converte as ferramentas para o formato de function calling do Gemma.
+2. O Gemma decide qual ferramenta chamar e com que argumentos.
+3. A app executa a chamada no servidor MCP com o token OAuth do utilizador e mostra o resultado como cartão no ecrã.
+
+Assim, o servidor MCP continua a ser a única fonte de verdade. Serve o Gemma no telemóvel, o Claude, o ChatGPT ou qualquer outro modelo. Isto também acaba com a dependência de fornecedor.
+
+**Riscos a gerir**
+
+- **Fiabilidade:** um modelo de 2B a 4B erra mais nas chamadas a ferramentas. Para compensar: expor poucas ferramentas, com nomes e descrições claros, e fazer fine-tuning com exemplos reais do GProd. O LiteRT-LM permite fazer o deploy a partir de safetensors depois do fine-tuning.
+- **iOS:** a API Kotlin está estável, mas a API Swift ainda está em pré-visualização inicial.
+- **Hardware:** exige telemóveis recentes, um download inicial de cerca de 2,6 GB e maior consumo de bateria.
+
+**Plano B, sem perder independência:** para pedidos complexos, a app pode recorrer a um Gemma 4 maior (26B ou 31B) a correr num servidor da GETGAIN. Continua a ser open source e fica em casa.
+
+**O argumento para a reunião:** custo zero por utilização, funciona offline, os dados nunca saem do telemóvel ou da empresa, e o modelo pode ser trocado sem reescrever nada.
+
