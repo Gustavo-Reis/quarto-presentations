@@ -1,0 +1,276 @@
+---
+title: "Your own 2D Game Engine 2.0"
+subtitle: "Common Project 2 — Advanced Game Programming Topics & Computer Graphics — 2026/27"
+author: "Gustavo Reis"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    number-sections: true
+    theme: cosmo
+    code-fold: false
+    html-math-method: katex
+---
+
+![](../cg/images/xennon_screenshot.jpg){width=100%}
+
+## Project
+
+Using the C++ programming language (C++17 or later), the SDL3 library (window, OpenGL context, input), OpenGL with GLSL vertex and fragment shaders (rendering) and the Box2D physics engine (version 3.2 or later), you should create a **new version of the 2D Game Engine developed in Project 1** and, with it, a more complete, **vertical scroller** clone of **Xenon 2000: Project PCF**.
+
+As in Project 1, this is a **common project** of two courses. You develop **one** project, in **one** repository, and it is evaluated in both courses:
+
+| Course | What is evaluated |
+|--------|-------------------|
+| **Advanced Game Programming Topics (ATGP)** | The **engine architecture** and the **game**: classes, resource ownership, game loop, input, physics, actors and levels, animation, game logic |
+| **Computer Graphics (CG)** | The **rendering pipeline**: transformations and camera, animations, scrolling, text rendering, UI, GPU resource management |
+
+::: {.callout-note}
+## Students enrolled in only one of the courses
+- **Only ATGP:** you can use SDL_Renderer instead of OpenGL.
+- **Only CG:** you do not need to implement the game engine. Instead, implement the rendering pipeline and a test scene that renders all the game entities described below (spaceship, companions, missiles, enemies, asteroids, power-ups, explosions, scrolling background, text and UI), with their animations and transformations.
+:::
+
+## Game: Vertical Xenon 2000
+
+For testing your Game Engine, you must use the assets of **Xenon 2000: Project PCF** and create a very simple **vertical scroller** clone of the game. You will need to load the sprite sheets of the spaceship, missiles, enemies, hazards, power-ups, explosions, fonts and backgrounds. As in Project 1, the magenta colour (RGB: 255, 0, 255) represents transparency.
+
+![Figure 1: spaceship sprite sheet ("Ship1.bmp")](graphics/Ship1.bmp)
+
+### Spaceship
+
+The spaceship moves according to keyboard or gamepad input. When the ship moves to the left, it plays the turning-left animation (the first three tiles of Figure 1); when it moves to the right, it plays the turning-right animation (the last three tiles of Figure 1).
+
+### Missiles
+
+The spaceship fires missiles when the player presses the Space bar on the keyboard, the X button on PlayStation controllers or the A button on Xbox controllers.
+
+There are three types of missiles: light, medium and heavy, each with a corresponding row on the "missile.bmp" sprite sheet:
+
+![Figure 2: missile sprite sheet ("missile.bmp")](graphics/missile.bmp)
+
+Every time the spaceship gets a weapon power-up, its fire power improves from light to medium or from medium to heavy. Medium missiles have twice the fire power of light missiles, and heavy missiles have twice the fire power of medium missiles.
+
+Every time a missile collides with an enemy, the missile is destroyed and an explosion is played, using the following sprite sheet:
+
+![Figure 3: explosion sprite sheet ("explode16.bmp")](graphics/explode16.bmp)
+
+### Loner
+
+The Loner is an enemy that moves horizontally at a certain speed, and fires a projectile towards the spaceship every 2 seconds.
+
+![Figure 4: enemy loner sprite sheet ("LonerA.bmp")](graphics/LonerA.bmp)
+
+### Enemy Projectiles
+
+The enemy projectiles are fired by Loners. They explode when they collide with the spaceship.
+
+![Figure 5: sprite sheet of the enemy projectiles ("EnWeap6.bmp")](graphics/EnWeap6.bmp)
+
+### Rusher
+
+The Rusher is an enemy that moves vertically at a certain speed.
+
+![Figure 6: sprite sheet of the rusher enemy ("rusher.bmp")](graphics/rusher.bmp)
+
+### Drone
+
+Drones move with a sinusoidal motion and appear in packs (see the reference video).
+
+![Figure 7: sprite sheet of the drone enemy ("drone.bmp")](graphics/drone.bmp)
+
+### Stone Asteroids
+
+Stone asteroids are hazards, represented by three different sprite sheets according to their size:
+
+![Figure 8: sprite sheets of the stone asteroids ("SAster96.bmp", "SAster64.bmp" and "SAster32.bmp")](graphics/SAster96.bmp){width=30%}
+![](graphics/SAster64.bmp){width=30%}
+![](graphics/SAster32.bmp){width=30%}
+
+When a big or medium asteroid receives enough damage, it splits into three smaller asteroids (see reference). When a small asteroid is hit, it explodes.
+
+### Metal Asteroids
+
+Metal asteroids are indestructible hazards, represented by three different sprite sheets according to their size:
+
+![Figure 9: sprite sheets of the metal asteroids ("MAster96.bmp", "MAster64.bmp" and "MAster32.bmp")](graphics/MAster96.bmp){width=30%}
+![](graphics/MAster64.bmp){width=30%}
+![](graphics/MAster32.bmp){width=30%}
+
+### Companion
+
+The spaceship can have up to two companions, represented by the following sprite sheet:
+
+![Figure 10: sprite sheet of the companion ("clone.bmp")](graphics/clone.bmp)
+
+Companions are "clones" of the spaceship: they have fire power, can die and can get power-ups. They stay close to the spaceship; when the spaceship fires, the companions also fire, and when the spaceship dies, the companions also die.
+
+### Shield Power-Up
+
+The shield power-up restores the energy (life) of the spaceship or the companion, depending on who catches it.
+
+![Figure 11: sprite sheet of the shield power-up ("PUShield.bmp")](graphics/PUShield.bmp)
+
+### Weapon Power-Up
+
+The weapon power-up upgrades the fire power (missile type) of the spaceship or the companion, depending on who catches it.
+
+![Figure 12: sprite sheet of the weapon power-up ("PUWeapon.bmp")](graphics/PUWeapon.bmp)
+
+### Vertical Scroller
+
+The game is a vertical scroller (see reference), with **at least two background layers** scrolling at different speeds, to achieve a parallax effect.
+
+### Text and UI
+
+The game must display text using the bitmap fonts below, and its UI should be as close as possible to the reference:
+
+![Figure 13: sprite sheets for text rendering ("font16x16.bmp", "Font8x8.bmp")](graphics/font16x16.bmp)
+![](graphics/Font8x8.bmp)
+
+- The number of remaining lives is shown as small spaceships on the bottom left of the screen
+- The current life of the spaceship is shown as a health bar on the bottom left, which changes colour:
+  - **Red** for low life
+  - **Yellow** for medium life
+  - **Green** for above-medium life
+- The current player score is shown on the top left
+- The high score is shown on the top centre
+
+![Game UI reference](../cg/images/ui_reference.jpg)
+
+### Reference
+
+You can use the following video as a reference: <https://youtu.be/eMWRH_69Xo4>
+
+## Game Engine (evaluated in ATGP)
+
+Everything required in Project 1 still applies: the engine and the game are **two separate build targets**, the game never includes SDL3, OpenGL or Box2D headers directly, every handle is owned by an RAII class, a `ResourceManager` caches textures and shaders, and the game loop separates update from rendering with Box2D stepped at a **fixed time step**. Verify the absence of leaks with AddressSanitizer (`-fsanitize=address`) or a similar tool before submitting.
+
+For more information on game loops, see the [Unity Execution Order Documentation](https://docs.unity3d.com/560/Documentation/Manual/ExecutionOrder.html).
+
+The engine must now also support the larger game:
+
+### Game Loop
+
+Rendering must be smooth at any frame rate: interpolate each actor's rendered position between the previous and the current physics step (using the remaining fraction of the fixed-step accumulator).
+
+### Actors and Levels
+
+- Actors are spawned and destroyed during play (missiles, explosions, asteroid fragments, power-ups, enemy packs) without leaks or dangling pointers. Destruction requested during a physics event must be deferred until the event processing has finished.
+- Actors can be attached to other actors (e.g. companions following the spaceship), so that moving or destroying the parent affects its children.
+- A level describes when and where enemies, hazards and power-ups appear as the level scrolls.
+
+### Physics and Collisions
+
+- Use Box2D sensors and collision filters (category and mask bits) to decide who can hit whom: player missiles hit enemies and asteroids, enemy projectiles hit the spaceship and companions, power-ups are caught by the spaceship and companions.
+- Fast projectiles must not pass through their targets (e.g. Box2D bullets).
+
+### Game Logic
+
+- Health and damage, with the three missile strengths.
+- Weapon and shield power-ups for the spaceship and each companion.
+- Stone asteroids splitting into smaller asteroids; indestructible metal asteroids.
+- Lives, score and high score, exposed to the UI.
+
+### Input and Animation
+
+The `InputManager` and animation system from Project 1 are kept and extended to the new entities (companions, drones, asteroids, power-ups).
+
+## Rendering Pipeline (evaluated in CG)
+
+The renderer from Project 1 (OpenGL 3.3 Core or later, your own GLSL shaders, BMP textures with transparency, sprite-sheet frames via UV coordinates, orthographic projection and model matrices) is the starting point. It must now also support:
+
+### Transformations and Camera
+
+- A **view matrix** for a 2D camera that scrolls vertically through the level.
+- Model matrices with translation, rotation and scale for every entity (e.g. rotating asteroids).
+- World-space entities are drawn through the camera; UI elements are drawn in **screen space**, unaffected by the camera.
+
+### Animations
+
+Every entity is animated from its sprite sheet (spaceship turning states, companions, enemies, asteroids, power-ups, explosions), with frames selected through UV coordinates.
+
+### Vertical Scrolling
+
+The level scrolls vertically with at least two background layers moving at different speeds (parallax).
+
+### Text Rendering
+
+OpenGL does not render text out of the box. Render text with the bitmap fonts in Figure 13, treating them as tile maps: each character is a frame of the font sprite sheet.
+
+### UI
+
+Render the UI described in *Text and UI*: lives, colour-changing health bar, score and high score.
+
+### Resource Management
+
+Every OpenGL object (shader programs, textures, VAOs, VBOs) is created once, reused, and released when no longer needed. Avoid creating or uploading GPU resources every frame.
+
+## Toolchain
+
+The project must build with CMake and fetch SDL3, Box2D, GLM and any other third-party library through vcpkg (a `vcpkg.json` manifest; no committed binaries or system-wide installs). It must build from a clean clone using the instructions in its `README.md`.
+
+## Report
+
+Together with the project, there must be **one** report in PDF format, with one section for each course:
+
+- **Game Engine (ATGP):** class diagram of the engine, description of the implemented algorithms (game loop, resource management, input, animation, physics integration, spawning and actor hierarchy) and justification of the choices made, including what changed since Project 1
+- **Rendering Pipeline (CG):** description of the rendering pipeline, the shaders, the transformation matrices and camera, text rendering and the UI
+- All references (books, websites, etc.) on which the implementation was based
+- Explicitly, the objectives achieved and not achieved
+
+## Extra Credits (ATGP)
+
+For the extra credits, implement audio using the audio system of SDL3.
+
+::: {.callout-note}
+## Note on Extra Credits
+The extra credit has a mark of 10% (2 in 20). However, the final ATGP grade of the project cannot be higher than 100% (20 in 20).
+:::
+
+## Marks
+
+### Advanced Game Programming Topics
+
+| Criteria | Mark |
+|----------|------|
+| Event Handling (engine) | 5% |
+| Game Loop (engine: fixed time step, interpolation) | 10% |
+| Resource Management (engine) | 5% |
+| **Engine Architecture** | **40%** |
+| — Renderer abstraction | 7% |
+| — RAII wrapper classes (SDL3, OpenGL or SDL renderer, Box2D) | 6% |
+| — Input abstraction (`InputManager`: keyboard + gamepad) | 5% |
+| — Resource manager (caching, no duplicate loads) | 5% |
+| — Level / Actor ownership model (spawning, deferred destruction, attached actors) | 7% |
+| — Animation system | 5% |
+| — Physics integration (sensors, collision filters, bullets) | 5% |
+| Xenon 2000 Clone (game) | 30% |
+| Report (ATGP section) | 10% |
+| Extra Credits (audio) | 10% |
+
+::: {.callout-note}
+The seven sub-rows under Engine Architecture sum to the 40% on that row; they are not extra marks on top of it.
+:::
+
+### Computer Graphics
+
+| Criteria | Mark |
+|----------|------|
+| Transformations and camera (model, view and projection matrices; world vs. screen space) | 15% |
+| Animations | 15% |
+| Vertical scrolling (parallax) | 15% |
+| Text rendering | 15% |
+| UI | 15% |
+| Resource management (GPU resources) | 15% |
+| Report (CG section) | 10% |
+
+## Rules
+
+1. **Deadline for submission:** *[to be announced]*
+2. The work can be performed by groups of two students (projects with groups larger than two will not be accepted)
+3. On the submission date, the project will be presented in an oral defense covering both courses
+4. The project must be submitted to GitHub and shared with both professors as project collaborators
+5. A project that does not build from a clean clone, following its `README.md`, will not be evaluated

@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.31">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Gustavo Reis">
+<meta name="dcterms.date" content="2026-12-09">
+
+<title>Your own 2D Game Engine 2.0</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="Projeto_Comum_P2_2026-27_files/libs/clipboard/clipboard.min.js"></script>
+<script src="Projeto_Comum_P2_2026-27_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="Projeto_Comum_P2_2026-27_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="Projeto_Comum_P2_2026-27_files/libs/quarto-html/popper.min.js"></script>
+<script src="Projeto_Comum_P2_2026-27_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="Projeto_Comum_P2_2026-27_files/libs/quarto-html/anchor.min.js"></script>
+<link href="Projeto_Comum_P2_2026-27_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="Projeto_Comum_P2_2026-27_files/libs/quarto-html/quarto-syntax-highlighting-e1a5c8363afafaef2c763b6775fbf3ca.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="Projeto_Comum_P2_2026-27_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="Projeto_Comum_P2_2026-27_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="Projeto_Comum_P2_2026-27_files/libs/bootstrap/bootstrap-813c323200a87c37e262811031999de4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#project" id="toc-project" class="nav-link active" data-scroll-target="#project"><span class="header-section-number">1</span> Project</a></li>
+  <li><a href="#game-vertical-xenon-2000" id="toc-game-vertical-xenon-2000" class="nav-link" data-scroll-target="#game-vertical-xenon-2000"><span class="header-section-number">2</span> Game: Vertical Xenon 2000</a>
+  <ul class="collapse">
+  <li><a href="#spaceship" id="toc-spaceship" class="nav-link" data-scroll-target="#spaceship"><span class="header-section-number">2.1</span> Spaceship</a></li>
+  <li><a href="#missiles" id="toc-missiles" class="nav-link" data-scroll-target="#missiles"><span class="header-section-number">2.2</span> Missiles</a></li>
+  <li><a href="#loner" id="toc-loner" class="nav-link" data-scroll-target="#loner"><span class="header-section-number">2.3</span> Loner</a></li>
+  <li><a href="#enemy-projectiles" id="toc-enemy-projectiles" class="nav-link" data-scroll-target="#enemy-projectiles"><span class="header-section-number">2.4</span> Enemy Projectiles</a></li>
+  <li><a href="#rusher" id="toc-rusher" class="nav-link" data-scroll-target="#rusher"><span class="header-section-number">2.5</span> Rusher</a></li>
+  <li><a href="#drone" id="toc-drone" class="nav-link" data-scroll-target="#drone"><span class="header-section-number">2.6</span> Drone</a></li>
+  <li><a href="#stone-asteroids" id="toc-stone-asteroids" class="nav-link" data-scroll-target="#stone-asteroids"><span class="header-section-number">2.7</span> Stone Asteroids</a></li>
+  <li><a href="#metal-asteroids" id="toc-metal-asteroids" class="nav-link" data-scroll-target="#metal-asteroids"><span class="header-section-number">2.8</span> Metal Asteroids</a></li>
+  <li><a href="#companion" id="toc-companion" class="nav-link" data-scroll-target="#companion"><span class="header-section-number">2.9</span> Companion</a></li>
+  <li><a href="#shield-power-up" id="toc-shield-power-up" class="nav-link" data-scroll-target="#shield-power-up"><span class="header-section-number">2.10</span> Shield Power-Up</a></li>
+  <li><a href="#weapon-power-up" id="toc-weapon-power-up" class="nav-link" data-scroll-target="#weapon-power-up"><span class="header-section-number">2.11</span> Weapon Power-Up</a></li>
+  <li><a href="#vertical-scroller" id="toc-vertical-scroller" class="nav-link" data-scroll-target="#vertical-scroller"><span class="header-section-number">2.12</span> Vertical Scroller</a></li>
+  <li><a href="#text-and-ui" id="toc-text-and-ui" class="nav-link" data-scroll-target="#text-and-ui"><span class="header-section-number">2.13</span> Text and UI</a></li>
+  <li><a href="#reference" id="toc-reference" class="nav-link" data-scroll-target="#reference"><span class="header-section-number">2.14</span> Reference</a></li>
+  </ul></li>
+  <li><a href="#game-engine-evaluated-in-atgp" id="toc-game-engine-evaluated-in-atgp" class="nav-link" data-scroll-target="#game-engine-evaluated-in-atgp"><span class="header-section-number">3</span> Game Engine (evaluated in ATGP)</a>
+  <ul class="collapse">
+  <li><a href="#game-loop" id="toc-game-loop" class="nav-link" data-scroll-target="#game-loop"><span class="header-section-number">3.1</span> Game Loop</a></li>
+  <li><a href="#actors-and-levels" id="toc-actors-and-levels" class="nav-link" data-scroll-target="#actors-and-levels"><span class="header-section-number">3.2</span> Actors and Levels</a></li>
+  <li><a href="#physics-and-collisions" id="toc-physics-and-collisions" class="nav-link" data-scroll-target="#physics-and-collisions"><span class="header-section-number">3.3</span> Physics and Collisions</a></li>
+  <li><a href="#game-logic" id="toc-game-logic" class="nav-link" data-scroll-target="#game-logic"><span class="header-section-number">3.4</span> Game Logic</a></li>
+  <li><a href="#input-and-animation" id="toc-input-and-animation" class="nav-link" data-scroll-target="#input-and-animation"><span class="header-section-number">3.5</span> Input and Animation</a></li>
+  </ul></li>
+  <li><a href="#rendering-pipeline-evaluated-in-cg" id="toc-rendering-pipeline-evaluated-in-cg" class="nav-link" data-scroll-target="#rendering-pipeline-evaluated-in-cg"><span class="header-section-number">4</span> Rendering Pipeline (evaluated in CG)</a>
+  <ul class="collapse">
+  <li><a href="#transformations-and-camera" id="toc-transformations-and-camera" class="nav-link" data-scroll-target="#transformations-and-camera"><span class="header-section-number">4.1</span> Transformations and Camera</a></li>
+  <li><a href="#animations" id="toc-animations" class="nav-link" data-scroll-target="#animations"><span class="header-section-number">4.2</span> Animations</a></li>
+  <li><a href="#vertical-scrolling" id="toc-vertical-scrolling" class="nav-link" data-scroll-target="#vertical-scrolling"><span class="header-section-number">4.3</span> Vertical Scrolling</a></li>
+  <li><a href="#text-rendering" id="toc-text-rendering" class="nav-link" data-scroll-target="#text-rendering"><span class="header-section-number">4.4</span> Text Rendering</a></li>
+  <li><a href="#ui" id="toc-ui" class="nav-link" data-scroll-target="#ui"><span class="header-section-number">4.5</span> UI</a></li>
+  <li><a href="#resource-management" id="toc-resource-management" class="nav-link" data-scroll-target="#resource-management"><span class="header-section-number">4.6</span> Resource Management</a></li>
+  </ul></li>
+  <li><a href="#toolchain" id="toc-toolchain" class="nav-link" data-scroll-target="#toolchain"><span class="header-section-number">5</span> Toolchain</a></li>
+  <li><a href="#report" id="toc-report" class="nav-link" data-scroll-target="#report"><span class="header-section-number">6</span> Report</a></li>
+  <li><a href="#extra-credits-atgp" id="toc-extra-credits-atgp" class="nav-link" data-scroll-target="#extra-credits-atgp"><span class="header-section-number">7</span> Extra Credits (ATGP)</a></li>
+  <li><a href="#marks" id="toc-marks" class="nav-link" data-scroll-target="#marks"><span class="header-section-number">8</span> Marks</a>
+  <ul class="collapse">
+  <li><a href="#advanced-game-programming-topics" id="toc-advanced-game-programming-topics" class="nav-link" data-scroll-target="#advanced-game-programming-topics"><span class="header-section-number">8.1</span> Advanced Game Programming Topics</a></li>
+  <li><a href="#computer-graphics" id="toc-computer-graphics" class="nav-link" data-scroll-target="#computer-graphics"><span class="header-section-number">8.2</span> Computer Graphics</a></li>
+  </ul></li>
+  <li><a href="#rules" id="toc-rules" class="nav-link" data-scroll-target="#rules"><span class="header-section-number">9</span> Rules</a></li>
+  </ul>
+</nav>
+</div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Your own 2D Game Engine 2.0</h1>
+<p class="subtitle lead">Common Project 2 — Advanced Game Programming Topics &amp; Computer Graphics — 2026/27</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Gustavo Reis </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 9, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><img src="../cg/images/xennon_screenshot.jpg" class="img-fluid" style="width:100.0%"></p>
+<section id="project" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="project"><span class="header-section-number">1</span> Project</h2>
+<p>Using the C++ programming language (C++17 or later), the SDL3 library (window, OpenGL context, input), OpenGL with GLSL vertex and fragment shaders (rendering) and the Box2D physics engine (version 3.2 or later), you should create a <strong>new version of the 2D Game Engine developed in Project 1</strong> and, with it, a more complete, <strong>vertical scroller</strong> clone of <strong>Xenon 2000: Project PCF</strong>.</p>
+<p>As in Project 1, this is a <strong>common project</strong> of two courses. You develop <strong>one</strong> project, in <strong>one</strong> repository, and it is evaluated in both courses:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 29%">
+<col style="width: 70%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Course</th>
+<th>What is evaluated</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Advanced Game Programming Topics (ATGP)</strong></td>
+<td>The <strong>engine architecture</strong> and the <strong>game</strong>: classes, resource ownership, game loop, input, physics, actors and levels, animation, game logic</td>
+</tr>
+<tr class="even">
+<td><strong>Computer Graphics (CG)</strong></td>
+<td>The <strong>rendering pipeline</strong>: transformations and camera, animations, scrolling, text rendering, UI, GPU resource management</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Students enrolled in only one of the courses
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Only ATGP:</strong> you can use SDL_Renderer instead of OpenGL.</li>
+<li><strong>Only CG:</strong> you do not need to implement the game engine. Instead, implement the rendering pipeline and a test scene that renders all the game entities described below (spaceship, companions, missiles, enemies, asteroids, power-ups, explosions, scrolling background, text and UI), with their animations and transformations.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="game-vertical-xenon-2000" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="game-vertical-xenon-2000"><span class="header-section-number">2</span> Game: Vertical Xenon 2000</h2>
+<p>For testing your Game Engine, you must use the assets of <strong>Xenon 2000: Project PCF</strong> and create a very simple <strong>vertical scroller</strong> clone of the game. You will need to load the sprite sheets of the spaceship, missiles, enemies, hazards, power-ups, explosions, fonts and backgrounds. As in Project 1, the magenta colour (RGB: 255, 0, 255) represents transparency.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="graphics/Ship1.bmp" class="img-fluid figure-img"></p>
+<figcaption>Figure 1: spaceship sprite sheet (“Ship1.bmp”)</figcaption>
+</figure>
+</div>
+<section id="spaceship" class="level3" data-number="2.1">
+<h3 data-number="2.1" class="anchored" data-anchor-id="spaceship"><span class="header-section-number">2.1</span> Spaceship</h3>
+<p>The spaceship moves according to keyboard or gamepad input. When the ship moves to the left, it plays the turning-left animation (the first three tiles of Figure 1); when it moves to the right, it plays the turning-right animation (the last three tiles of Figure 1).</p>
+</section>
+<section id="missiles" class="level3" data-number="2.2">
+<h3 data-number="2.2" class="anchored" data-anchor-id="missiles"><span class="header-section-number">2.2</span> Missiles</h3>
+<p>The spaceship fires missiles when the player presses the Space bar on the keyboard, the X button on PlayStation controllers or the A button on Xbox controllers.</p>
+<p>There are three types of missiles: light, medium and heavy, each with a corresponding row on the “missile.bmp” sprite sheet:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="graphics/missile.bmp" class="img-fluid figure-img"></p>
+<figcaption>Figure 2: missile sprite sheet (“missile.bmp”)</figcaption>
+</figure>
+</div>
+<p>Every time the spaceship gets a weapon power-up, its fire power improves from light to medium or from medium to heavy. Medium missiles have twice the fire power of light missiles, and heavy missiles have twice the fire power of medium missiles.</p>
+<p>Every time a missile collides with an enemy, the missile is destroyed and an explosion is played, using the following sprite sheet:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="graphics/explode16.bmp" class="img-fluid figure-img"></p>
+<figcaption>Figure 3: explosion sprite sheet (“explode16.bmp”)</figcaption>
+</figure>
+</div>
+</section>
+<section id="loner" class="level3" data-number="2.3">
+<h3 data-number="2.3" class="anchored" data-anchor-id="loner"><span class="header-section-number">2.3</span> Loner</h3>
+<p>The Loner is an enemy that moves horizontally at a certain speed, and fires a projectile towards the spaceship every 2 seconds.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="graphics/LonerA.bmp" class="img-fluid figure-img"></p>
+<figcaption>Figure 4: enemy loner sprite sheet (“LonerA.bmp”)</figcaption>
+</figure>
+</div>
+</section>
+<section id="enemy-projectiles" class="level3" data-number="2.4">
+<h3 data-number="2.4" class="anchored" data-anchor-id="enemy-projectiles"><span class="header-section-number">2.4</span> Enemy Projectiles</h3>
+<p>The enemy projectiles are fired by Loners. They explode when they collide with the spaceship.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="graphics/EnWeap6.bmp" class="img-fluid figure-img"></p>
+<figcaption>Figure 5: sprite sheet of the enemy projectiles (“EnWeap6.bmp”)</figcaption>
+</figure>
+</div>
+</section>
+<section id="rusher" class="level3" data-number="2.5">
+<h3 data-number="2.5" class="anchored" data-anchor-id="rusher"><span class="header-section-number">2.5</span> Rusher</h3>
+<p>The Rusher is an enemy that moves vertically at a certain speed.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="graphics/rusher.bmp" class="img-fluid figure-img"></p>
+<figcaption>Figure 6: sprite sheet of the rusher enemy (“rusher.bmp”)</figcaption>
+</figure>
+</div>
+</section>
+<section id="drone" class="level3" data-number="2.6">
+<h3 data-number="2.6" class="anchored" data-anchor-id="drone"><span class="header-section-number">2.6</span> Drone</h3>
+<p>Drones move with a sinusoidal motion and appear in packs (see the reference video).</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="graphics/drone.bmp" class="img-fluid figure-img"></p>
+<figcaption>Figure 7: sprite sheet of the drone enemy (“drone.bmp”)</figcaption>
+</figure>
+</div>
+</section>
+<section id="stone-asteroids" class="level3" data-number="2.7">
+<h3 data-number="2.7" class="anchored" data-anchor-id="stone-asteroids"><span class="header-section-number">2.7</span> Stone Asteroids</h3>
+<p>Stone asteroids are hazards, represented by three different sprite sheets according to their size:</p>
+<p><img src="graphics/SAster96.bmp" class="img-fluid" style="width:30.0%" alt="Figure 8: sprite sheets of the stone asteroids (“SAster96.bmp”, “SAster64.bmp” and “SAster32.bmp”)"> <img src="graphics/SAster64.bmp" class="img-fluid" style="width:30.0%"> <img src="graphics/SAster32.bmp" class="img-fluid" style="width:30.0%"></p>
+<p>When a big or medium asteroid receives enough damage, it splits into three smaller asteroids (see reference). When a small asteroid is hit, it explodes.</p>
+</section>
+<section id="metal-asteroids" class="level3" data-number="2.8">
+<h3 data-number="2.8" class="anchored" data-anchor-id="metal-asteroids"><span class="header-section-number">2.8</span> Metal Asteroids</h3>
+<p>Metal asteroids are indestructible hazards, represented by three different sprite sheets according to their size:</p>
+<p><img src="graphics/MAster96.bmp" class="img-fluid" style="width:30.0%" alt="Figure 9: sprite sheets of the metal asteroids (“MAster96.bmp”, “MAster64.bmp” and “MAster32.bmp”)"> <img src="graphics/MAster64.bmp" class="img-fluid" style="width:30.0%"> <img src="graphics/MAster32.bmp" class="img-fluid" style="width:30.0%"></p>
+</section>
+<section id="companion" class="level3" data-number="2.9">
+<h3 data-number="2.9" class="anchored" data-anchor-id="companion"><span class="header-section-number">2.9</span> Companion</h3>
+<p>The spaceship can have up to two companions, represented by the following sprite sheet:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="graphics/clone.bmp" class="img-fluid figure-img"></p>
+<figcaption>Figure 10: sprite sheet of the companion (“clone.bmp”)</figcaption>
+</figure>
+</div>
+<p>Companions are “clones” of the spaceship: they have fire power, can die and can get power-ups. They stay close to the spaceship; when the spaceship fires, the companions also fire, and when the spaceship dies, the companions also die.</p>
+</section>
+<section id="shield-power-up" class="level3" data-number="2.10">
+<h3 data-number="2.10" class="anchored" data-anchor-id="shield-power-up"><span class="header-section-number">2.10</span> Shield Power-Up</h3>
+<p>The shield power-up restores the energy (life) of the spaceship or the companion, depending on who catches it.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="graphics/PUShield.bmp" class="img-fluid figure-img"></p>
+<figcaption>Figure 11: sprite sheet of the shield power-up (“PUShield.bmp”)</figcaption>
+</figure>
+</div>
+</section>
+<section id="weapon-power-up" class="level3" data-number="2.11">
+<h3 data-number="2.11" class="anchored" data-anchor-id="weapon-power-up"><span class="header-section-number">2.11</span> Weapon Power-Up</h3>
+<p>The weapon power-up upgrades the fire power (missile type) of the spaceship or the companion, depending on who catches it.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="graphics/PUWeapon.bmp" class="img-fluid figure-img"></p>
+<figcaption>Figure 12: sprite sheet of the weapon power-up (“PUWeapon.bmp”)</figcaption>
+</figure>
+</div>
+</section>
+<section id="vertical-scroller" class="level3" data-number="2.12">
+<h3 data-number="2.12" class="anchored" data-anchor-id="vertical-scroller"><span class="header-section-number">2.12</span> Vertical Scroller</h3>
+<p>The game is a vertical scroller (see reference), with <strong>at least two background layers</strong> scrolling at different speeds, to achieve a parallax effect.</p>
+</section>
+<section id="text-and-ui" class="level3" data-number="2.13">
+<h3 data-number="2.13" class="anchored" data-anchor-id="text-and-ui"><span class="header-section-number">2.13</span> Text and UI</h3>
+<p>The game must display text using the bitmap fonts below, and its UI should be as close as possible to the reference:</p>
+<p><img src="graphics/font16x16.bmp" class="img-fluid" alt="Figure 13: sprite sheets for text rendering (“font16x16.bmp”, “Font8x8.bmp”)"> <img src="graphics/Font8x8.bmp" class="img-fluid"></p>
+<ul>
+<li>The number of remaining lives is shown as small spaceships on the bottom left of the screen</li>
+<li>The current life of the spaceship is shown as a health bar on the bottom left, which changes colour:
+<ul>
+<li><strong>Red</strong> for low life</li>
+<li><strong>Yellow</strong> for medium life</li>
+<li><strong>Green</strong> for above-medium life</li>
+</ul></li>
+<li>The current player score is shown on the top left</li>
+<li>The high score is shown on the top centre</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../cg/images/ui_reference.jpg" class="img-fluid figure-img"></p>
+<figcaption>Game UI reference</figcaption>
+</figure>
+</div>
+</section>
+<section id="reference" class="level3" data-number="2.14">
+<h3 data-number="2.14" class="anchored" data-anchor-id="reference"><span class="header-section-number">2.14</span> Reference</h3>
+<p>You can use the following video as a reference: <a href="https://youtu.be/eMWRH_69Xo4" class="uri">https://youtu.be/eMWRH_69Xo4</a></p>
+</section>
+</section>
+<section id="game-engine-evaluated-in-atgp" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="game-engine-evaluated-in-atgp"><span class="header-section-number">3</span> Game Engine (evaluated in ATGP)</h2>
+<p>Everything required in Project 1 still applies: the engine and the game are <strong>two separate build targets</strong>, the game never includes SDL3, OpenGL or Box2D headers directly, every handle is owned by an RAII class, a <code>ResourceManager</code> caches textures and shaders, and the game loop separates update from rendering with Box2D stepped at a <strong>fixed time step</strong>. Verify the absence of leaks with AddressSanitizer (<code>-fsanitize=address</code>) or a similar tool before submitting.</p>
+<p>For more information on game loops, see the <a href="https://docs.unity3d.com/560/Documentation/Manual/ExecutionOrder.html">Unity Execution Order Documentation</a>.</p>
+<p>The engine must now also support the larger game:</p>
+<section id="game-loop" class="level3" data-number="3.1">
+<h3 data-number="3.1" class="anchored" data-anchor-id="game-loop"><span class="header-section-number">3.1</span> Game Loop</h3>
+<p>Rendering must be smooth at any frame rate: interpolate each actor’s rendered position between the previous and the current physics step (using the remaining fraction of the fixed-step accumulator).</p>
+</section>
+<section id="actors-and-levels" class="level3" data-number="3.2">
+<h3 data-number="3.2" class="anchored" data-anchor-id="actors-and-levels"><span class="header-section-number">3.2</span> Actors and Levels</h3>
+<ul>
+<li>Actors are spawned and destroyed during play (missiles, explosions, asteroid fragments, power-ups, enemy packs) without leaks or dangling pointers. Destruction requested during a physics event must be deferred until the event processing has finished.</li>
+<li>Actors can be attached to other actors (e.g.&nbsp;companions following the spaceship), so that moving or destroying the parent affects its children.</li>
+<li>A level describes when and where enemies, hazards and power-ups appear as the level scrolls.</li>
+</ul>
+</section>
+<section id="physics-and-collisions" class="level3" data-number="3.3">
+<h3 data-number="3.3" class="anchored" data-anchor-id="physics-and-collisions"><span class="header-section-number">3.3</span> Physics and Collisions</h3>
+<ul>
+<li>Use Box2D sensors and collision filters (category and mask bits) to decide who can hit whom: player missiles hit enemies and asteroids, enemy projectiles hit the spaceship and companions, power-ups are caught by the spaceship and companions.</li>
+<li>Fast projectiles must not pass through their targets (e.g.&nbsp;Box2D bullets).</li>
+</ul>
+</section>
+<section id="game-logic" class="level3" data-number="3.4">
+<h3 data-number="3.4" class="anchored" data-anchor-id="game-logic"><span class="header-section-number">3.4</span> Game Logic</h3>
+<ul>
+<li>Health and damage, with the three missile strengths.</li>
+<li>Weapon and shield power-ups for the spaceship and each companion.</li>
+<li>Stone asteroids splitting into smaller asteroids; indestructible metal asteroids.</li>
+<li>Lives, score and high score, exposed to the UI.</li>
+</ul>
+</section>
+<section id="input-and-animation" class="level3" data-number="3.5">
+<h3 data-number="3.5" class="anchored" data-anchor-id="input-and-animation"><span class="header-section-number">3.5</span> Input and Animation</h3>
+<p>The <code>InputManager</code> and animation system from Project 1 are kept and extended to the new entities (companions, drones, asteroids, power-ups).</p>
+</section>
+</section>
+<section id="rendering-pipeline-evaluated-in-cg" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="rendering-pipeline-evaluated-in-cg"><span class="header-section-number">4</span> Rendering Pipeline (evaluated in CG)</h2>
+<p>The renderer from Project 1 (OpenGL 3.3 Core or later, your own GLSL shaders, BMP textures with transparency, sprite-sheet frames via UV coordinates, orthographic projection and model matrices) is the starting point. It must now also support:</p>
+<section id="transformations-and-camera" class="level3" data-number="4.1">
+<h3 data-number="4.1" class="anchored" data-anchor-id="transformations-and-camera"><span class="header-section-number">4.1</span> Transformations and Camera</h3>
+<ul>
+<li>A <strong>view matrix</strong> for a 2D camera that scrolls vertically through the level.</li>
+<li>Model matrices with translation, rotation and scale for every entity (e.g.&nbsp;rotating asteroids).</li>
+<li>World-space entities are drawn through the camera; UI elements are drawn in <strong>screen space</strong>, unaffected by the camera.</li>
+</ul>
+</section>
+<section id="animations" class="level3" data-number="4.2">
+<h3 data-number="4.2" class="anchored" data-anchor-id="animations"><span class="header-section-number">4.2</span> Animations</h3>
+<p>Every entity is animated from its sprite sheet (spaceship turning states, companions, enemies, asteroids, power-ups, explosions), with frames selected through UV coordinates.</p>
+</section>
+<section id="vertical-scrolling" class="level3" data-number="4.3">
+<h3 data-number="4.3" class="anchored" data-anchor-id="vertical-scrolling"><span class="header-section-number">4.3</span> Vertical Scrolling</h3>
+<p>The level scrolls vertically with at least two background layers moving at different speeds (parallax).</p>
+</section>
+<section id="text-rendering" class="level3" data-number="4.4">
+<h3 data-number="4.4" class="anchored" data-anchor-id="text-rendering"><span class="header-section-number">4.4</span> Text Rendering</h3>
+<p>OpenGL does not render text out of the box. Render text with the bitmap fonts in Figure 13, treating them as tile maps: each character is a frame of the font sprite sheet.</p>
+</section>
+<section id="ui" class="level3" data-number="4.5">
+<h3 data-number="4.5" class="anchored" data-anchor-id="ui"><span class="header-section-number">4.5</span> UI</h3>
+<p>Render the UI described in <em>Text and UI</em>: lives, colour-changing health bar, score and high score.</p>
+</section>
+<section id="resource-management" class="level3" data-number="4.6">
+<h3 data-number="4.6" class="anchored" data-anchor-id="resource-management"><span class="header-section-number">4.6</span> Resource Management</h3>
+<p>Every OpenGL object (shader programs, textures, VAOs, VBOs) is created once, reused, and released when no longer needed. Avoid creating or uploading GPU resources every frame.</p>
+</section>
+</section>
+<section id="toolchain" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="toolchain"><span class="header-section-number">5</span> Toolchain</h2>
+<p>The project must build with CMake and fetch SDL3, Box2D, GLM and any other third-party library through vcpkg (a <code>vcpkg.json</code> manifest; no committed binaries or system-wide installs). It must build from a clean clone using the instructions in its <code>README.md</code>.</p>
+</section>
+<section id="report" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="report"><span class="header-section-number">6</span> Report</h2>
+<p>Together with the project, there must be <strong>one</strong> report in PDF format, with one section for each course:</p>
+<ul>
+<li><strong>Game Engine (ATGP):</strong> class diagram of the engine, description of the implemented algorithms (game loop, resource management, input, animation, physics integration, spawning and actor hierarchy) and justification of the choices made, including what changed since Project 1</li>
+<li><strong>Rendering Pipeline (CG):</strong> description of the rendering pipeline, the shaders, the transformation matrices and camera, text rendering and the UI</li>
+<li>All references (books, websites, etc.) on which the implementation was based</li>
+<li>Explicitly, the objectives achieved and not achieved</li>
+</ul>
+</section>
+<section id="extra-credits-atgp" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="extra-credits-atgp"><span class="header-section-number">7</span> Extra Credits (ATGP)</h2>
+<p>For the extra credits, implement audio using the audio system of SDL3.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note on Extra Credits
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The extra credit has a mark of 10% (2 in 20). However, the final ATGP grade of the project cannot be higher than 100% (20 in 20).</p>
+</div>
+</div>
+</section>
+<section id="marks" class="level2" data-number="8">
+<h2 data-number="8" class="anchored" data-anchor-id="marks"><span class="header-section-number">8</span> Marks</h2>
+<section id="advanced-game-programming-topics" class="level3" data-number="8.1">
+<h3 data-number="8.1" class="anchored" data-anchor-id="advanced-game-programming-topics"><span class="header-section-number">8.1</span> Advanced Game Programming Topics</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 62%">
+<col style="width: 37%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Criteria</th>
+<th>Mark</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Event Handling (engine)</td>
+<td>5%</td>
+</tr>
+<tr class="even">
+<td>Game Loop (engine: fixed time step, interpolation)</td>
+<td>10%</td>
+</tr>
+<tr class="odd">
+<td>Resource Management (engine)</td>
+<td>5%</td>
+</tr>
+<tr class="even">
+<td><strong>Engine Architecture</strong></td>
+<td><strong>40%</strong></td>
+</tr>
+<tr class="odd">
+<td>— Renderer abstraction</td>
+<td>7%</td>
+</tr>
+<tr class="even">
+<td>— RAII wrapper classes (SDL3, OpenGL or SDL renderer, Box2D)</td>
+<td>6%</td>
+</tr>
+<tr class="odd">
+<td>— Input abstraction (<code>InputManager</code>: keyboard + gamepad)</td>
+<td>5%</td>
+</tr>
+<tr class="even">
+<td>— Resource manager (caching, no duplicate loads)</td>
+<td>5%</td>
+</tr>
+<tr class="odd">
+<td>— Level / Actor ownership model (spawning, deferred destruction, attached actors)</td>
+<td>7%</td>
+</tr>
+<tr class="even">
+<td>— Animation system</td>
+<td>5%</td>
+</tr>
+<tr class="odd">
+<td>— Physics integration (sensors, collision filters, bullets)</td>
+<td>5%</td>
+</tr>
+<tr class="even">
+<td>Xenon 2000 Clone (game)</td>
+<td>30%</td>
+</tr>
+<tr class="odd">
+<td>Report (ATGP section)</td>
+<td>10%</td>
+</tr>
+<tr class="even">
+<td>Extra Credits (audio)</td>
+<td>10%</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The seven sub-rows under Engine Architecture sum to the 40% on that row; they are not extra marks on top of it.</p>
+</div>
+</div>
+</section>
+<section id="computer-graphics" class="level3" data-number="8.2">
+<h3 data-number="8.2" class="anchored" data-anchor-id="computer-graphics"><span class="header-section-number">8.2</span> Computer Graphics</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 62%">
+<col style="width: 37%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Criteria</th>
+<th>Mark</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Transformations and camera (model, view and projection matrices; world vs.&nbsp;screen space)</td>
+<td>15%</td>
+</tr>
+<tr class="even">
+<td>Animations</td>
+<td>15%</td>
+</tr>
+<tr class="odd">
+<td>Vertical scrolling (parallax)</td>
+<td>15%</td>
+</tr>
+<tr class="even">
+<td>Text rendering</td>
+<td>15%</td>
+</tr>
+<tr class="odd">
+<td>UI</td>
+<td>15%</td>
+</tr>
+<tr class="even">
+<td>Resource management (GPU resources)</td>
+<td>15%</td>
+</tr>
+<tr class="odd">
+<td>Report (CG section)</td>
+<td>10%</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="rules" class="level2" data-number="9">
+<h2 data-number="9" class="anchored" data-anchor-id="rules"><span class="header-section-number">9</span> Rules</h2>
+<ol type="1">
+<li><strong>Deadline for submission:</strong> <em>[to be announced]</em></li>
+<li>The work can be performed by groups of two students (projects with groups larger than two will not be accepted)</li>
+<li>On the submission date, the project will be presented in an oral defense covering both courses</li>
+<li>The project must be submitted to GitHub and shared with both professors as project collaborators</li>
+<li>A project that does not build from a clean clone, following its <code>README.md</code>, will not be evaluated</li>
+</ol>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
