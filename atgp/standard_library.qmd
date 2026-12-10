@@ -1,0 +1,357 @@
+---
+title: "Standard Library"
+subtitle: "A Tour of C++ — Bjarne Stroustrup (Chapters 6–13)"
+author: "Gustavo Reis"
+format:
+  revealjs:
+    theme: dracula
+    slide-number: true
+    chalkboard: true
+    preview-links: auto
+    css: custom.css
+    footer: "Standard Library - Modern C++17/20"
+    transition: slide
+    background-transition: fade
+    highlight-style: github-dark
+    width: 1920
+    height: 1080
+---
+
+# Header and Namespace
+
+## Using the Standard Library
+
+::: {.incremental}
+- Every standard-library facility is declared in the `std` namespace
+- Each facility is defined in its own header — include only what you use:
+:::
+
+```cpp
+#include <string>
+#include <list>
+```
+
+::: {.fragment}
+Qualify names with `std::` (`std::string`, `std::vector`) rather than writing `using namespace std;` — this course avoids pulling the whole namespace into scope, for the same reasons it avoids it everywhere else.
+:::
+
+---
+
+# String
+
+## `std::string`
+
+::: {.incremental}
+- A mutable sequence of characters, with full Unicode support
+- Supports concatenation (`+`), comparison (`==`), and many convenience operations
+:::
+
+## Example
+
+```cpp
+std::string name = "Niels Stroustrup";
+
+std::string s = name.substr(6, 10);     // s = "Stroustrup"
+name.replace(0, 5, "nicholas");         // name becomes "nicholas Stroustrup"
+name[0] = std::toupper(name[0]);        // name becomes "Nicholas Stroustrup"
+```
+
+::: {.callout-note}
+`std::toupper` takes an `int`. Passing a `char` that happens to be negative (an extended/accented character on a platform where `char` is signed) is undefined behaviour; cast to `unsigned char` first for anything beyond plain ASCII: `std::toupper(static_cast<unsigned char>(name[0]))`.
+:::
+
+---
+
+# Regex
+
+## `std::regex`
+
+::: {.incremental}
+- Declared in `<regex>`
+- `regex_match()` — does the *entire* string match the pattern?
+- `regex_search()` — does the pattern occur *somewhere* in the string?
+- `regex_replace()` — substitute every match
+- `regex_iterator` / `sregex_iterator` — walk over every match in a string
+:::
+
+## Matching a Pattern
+
+A Portuguese postal code is four digits, an optional `-` and three more digits, then a locality name:
+
+```cpp
+#include <regex>
+#include <string>
+#include <iostream>
+
+std::regex pat {R"(\d{4}(-\d{3})?\s+[A-Za-z]+)"};
+
+std::cout << std::boolalpha;
+std::cout << std::regex_match("2411-901 Leiria", pat) << "\n"; // true
+std::cout << std::regex_match("919293949", pat)       << "\n"; // false
+```
+
+## Iterating Over Matches
+
+```cpp
+std::string s = "aa as; asd ++e^asdf asdfg";
+std::regex r {R"(\s+(\w+))"};   // a word with a preceding space
+
+for (std::sregex_iterator it {s.begin(), s.end(), r}, end; it != end; ++it)
+    std::cout << "[" << (*it)[1] << "]";
+// prints: [as][asd][asdfg]
+```
+
+::: {.callout-tip}
+Raw string literals (`R"(...)"`) avoid the double-escaping of backslashes that plain string literals would need for a regex pattern.
+:::
+
+---
+
+# I/O Streams
+
+## `ostream` and `istream`
+
+::: {.incremental}
+- `<<` writes to an `ostream` (`std::cout`, `std::cerr`, or a file)
+- `>>` reads from an `istream` (`std::cin`, or a file)
+- Both are overloadable: you can teach the stream operators how to format and parse your own types
+:::
+
+## A Type with Its Own `<<` and `>>`
+
+```cpp
+struct Entry {
+    std::string name;
+    int number;
+};
+
+std::ostream& operator<<(std::ostream& os, const Entry& e)
+{
+    return os << "{\"" << e.name << "\", " << e.number << "}";
+}
+
+std::istream& operator>>(std::istream& is, Entry& e)
+{
+    char c, c2;
+    if (is >> c && c == '{' && is >> c2 && c2 == '"') {
+        std::string name;
+        while (is.get(c) && c != '"')
+            name += c;
+        if (is >> c && c == ',') {
+            int number = 0;
+            if (is >> number >> c && c == '}') {
+                e = {name, number};
+                return is;
+            }
+        }
+    }
+    is.setstate(std::ios_base::failbit);   // parse failed: mark the stream
+    return is;
+}
+```
+
+::: {.fragment}
+Once these exist, `std::cout << entry;` and `std::cin >> entry;` just work — and so does reading a `std::vector<Entry>` from a file, one `Entry` at a time, with an ordinary loop over `>>`.
+:::
+
+## Files: `ifstream` / `ofstream` / `fstream`
+
+```cpp
+std::ofstream ofs("target");
+if (!ofs)
+    std::cerr << "couldn't open 'target' for writing\n";
+
+ofs << some_entry;   // the overload above is reused unchanged
+```
+
+::: {.incremental}
+- `ifstream` reads, `ofstream` writes, `fstream` does both
+- A failed `ofstream`/`ifstream` is falsy — always check before using one
+- Engine assets (level files, save games) are usually read exactly this way: an `ifstream`, a handful of `>>`, and an `Entry`-shaped `struct` per record
+:::
+
+---
+
+# Containers
+
+## The Standard Containers
+
+::: {.incremental}
+- `vector` — contiguous array, fast random access
+- `list` — doubly-linked list, fast insert/erase anywhere, no random access
+- `set` — ordered, unique elements
+- `map` — ordered associative array (key → value)
+- `unordered_map` — hash table, same idea as `map` without the ordering
+:::
+
+---
+
+# vector
+
+## Contiguous Storage
+
+::: {.incremental}
+- Elements are stored one after another in memory — the most cache-friendly container there is
+- `operator[]` is O(1): just pointer arithmetic
+- `push_back()` is (amortized) O(1); `erase()` in the middle is O(n) — every following element shifts down
+:::
+
+## Example
+
+```cpp
+struct Entry { std::string name; int number; };
+
+std::vector<Entry> phone_book {
+    {"David Hume", 123456},
+    {"Niels Stroustrup", 234567}
+};
+
+void print_book(const std::vector<Entry>& book)
+{
+    for (int i = 0; i != int(book.size()); ++i)
+        std::cout << book[i].name << " " << book[i].number << "\n";
+}
+
+void print_book2(const std::vector<Entry>& book)
+{
+    for (const auto& x : book)              // no indexing needed
+        std::cout << x.name << " " << x.number << "\n";
+}
+```
+
+---
+
+# list
+
+## Doubly-Linked
+
+::: {.incremental}
+- Each element points to its neighbours — insertion/removal anywhere is O(1) once you have an iterator there
+- No `operator[]`: there is no cheap way to jump to the Nth element, so `list` doesn't offer one
+- Traverse it with a range-for or with iterators — never by indexing
+:::
+
+## Example
+
+The same traversal styles as `vector` still work (minus indexing):
+
+```cpp
+void get_number(const std::list<Entry>& book)
+{
+    for (const auto& x : book)
+        std::cout << x.name << " " << x.number << "\n";
+}
+
+void get_number2(const std::list<Entry>& book)
+{
+    for (auto p = book.begin(); p != book.end(); ++p)
+        std::cout << p->name << " " << p->number << "\n";
+}
+```
+
+::: {.callout-tip}
+This is the real lesson of `list`: code written with a range-for or with iterators (not `[]`) works unchanged whether `book` is a `vector<Entry>` or a `list<Entry>`. That's what lets you change a container's type later without rewriting every function that uses it.
+:::
+
+---
+
+# set
+
+## Ordered, Unique
+
+::: {.incremental}
+- Elements are kept sorted and duplicates are rejected automatically
+- `insert()`, `erase()`, and `find()` are all O(log n)
+- A natural fit anywhere you need "is X currently in this collection?" with no duplicates
+:::
+
+## In the Game Engine: Keys Currently Held Down
+
+```cpp
+std::set<SDL_Keycode> keys_pressed;
+
+while (SDL_PollEvent(&ev)) {
+    if (ev.type == SDL_EVENT_KEY_DOWN) {
+        keys_pressed.insert(ev.key.key);
+    }
+    else if (ev.type == SDL_EVENT_KEY_UP) {
+        keys_pressed.erase(ev.key.key);
+    }
+}
+
+if (keys_pressed.find(SDLK_SPACE) != keys_pressed.end()) {
+    // space is currently held down
+}
+```
+
+::: {.fragment}
+This is exactly the state an `InputManager` needs: a key fires `KEY_DOWN`/`KEY_UP` once each, but you often want to know "is it *currently* down" every frame — a `set` (or `unordered_set`, if ordering never matters) tracks that with two one-line updates.
+:::
+
+---
+
+# map
+
+## Ordered Associative Array
+
+::: {.incremental}
+- A container of key/value pairs, kept sorted by key, implemented as a red-black tree
+- Optimized for lookup: `find()` and `operator[]` are both O(log n)
+- `operator[]` **inserts** a default-constructed value if the key isn't present yet — use `find()` when you only want to check
+:::
+
+## Example
+
+```cpp
+std::map<std::string, int> phone_book {
+    {"David Hume", 123456},
+    {"Niels Stroustrup", 234567}
+};
+
+int n = phone_book["David Hume"];   // 123456
+
+if (auto it = phone_book.find("David Hume"); it != phone_book.end())
+    std::cout << it->second << "\n";
+```
+
+---
+
+# unordered_map
+
+## Hash Table
+
+::: {.incremental}
+- Same key→value idea as `map`, but backed by a hash table instead of a tree
+- No ordering guarantee between elements
+- Average O(1) lookup/insert/erase — faster than `map` when you don't need the keys sorted
+- The key type must be hashable (`std::hash` must know how to hash it); all the built-in types and `std::string` already are
+:::
+
+## In the Game Engine
+
+::: {.incremental}
+- The `ResourceManager`'s texture cache (`std::unordered_map<std::string, std::shared_ptr<Texture>>`) is this exact container — paths aren't looked up in sorted order, so there's no reason to pay for a tree
+- Default to `unordered_map`; reach for `map` only when you specifically need the keys in sorted order (e.g., printing a leaderboard by name)
+:::
+
+---
+
+# Summary
+
+## Key Takeaways
+
+::: {.incremental}
+- The standard library lives in `std`; include only the headers you use, and qualify names with `std::`
+- `string` is a full-featured, mutable, Unicode-aware character sequence
+- `regex` gives you pattern matching and search without a third-party library
+- Custom `<<`/`>>` overloads let your own types read and write like any built-in type — the basis of simple save-file formats
+- Pick a container by its access pattern: `vector` (default, contiguous), `list` (insert/erase anywhere), `set`/`map` (ordered, unique, by key), `unordered_map` (fastest key lookup, no ordering)
+:::
+
+---
+
+# Questions?
+
+::: {.r-fit-text}
+Thank you for following along!
+:::

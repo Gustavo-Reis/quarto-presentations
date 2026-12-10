@@ -1,0 +1,228 @@
+---
+title: "Templates"
+subtitle: "Generic Programming with Class and Function Templates"
+author: "Gustavo Reis"
+format:
+  revealjs:
+    theme: dracula
+    slide-number: true
+    chalkboard: true
+    preview-links: auto
+    css: custom.css
+    footer: "Templates - Modern C++17/20"
+    transition: slide
+    background-transition: fade
+    highlight-style: github-dark
+    width: 1920
+    height: 1080
+---
+
+# Why Templates?
+
+## The Problem
+
+::: {.incremental}
+- `std::vector` is a general concept, independent of any one element type
+- Nobody wants a container class that only ever works with `double`
+- The element type ought to be represented independently of the container's logic
+:::
+
+## Templates
+
+::: {.incremental}
+- A **template** is a class or function parameterized with a set of types or values
+- Used to express something general, then **instantiate** specific types/functions by supplying arguments
+- Example: the element type of a container — `double`, `std::string`, or an engine's `Actor`
+:::
+
+---
+
+# A Class Template
+
+## Parameterized Types
+
+A vector-of-doubles becomes a vector-of-anything by turning it into a template and replacing the fixed type with a parameter:
+
+```cpp
+template<typename T>
+class Vector {
+private:
+    T* elem;   // elem points to an array of sz elements of type T
+    int sz;
+public:
+    explicit Vector(int s);      // constructor: establish invariant, acquire resources
+    ~Vector() { delete[] elem; } // destructor: release resources
+
+    // ... copy and move operations ...
+
+    T& operator[](int i);
+    const T& operator[](int i) const;
+    int size() const { return sz; }
+};
+```
+
+::: {.incremental}
+- `template<typename T>` makes `T` a parameter of the declaration it prefixes
+- Read it as "for all types `T`"
+- `class T` and `typename T` are equivalent here; older code often uses `class`
+:::
+
+## Defining the Members
+
+Member functions defined outside the class repeat the template prefix:
+
+```cpp
+template<typename T>
+Vector<T>::Vector(int s)
+{
+    if (s < 0)
+        throw std::length_error{"Vector: negative size"};
+    elem = new T[s];
+    sz = s;
+}
+
+template<typename T>
+const T& Vector<T>::operator[](int i) const
+{
+    if (i < 0 || size() <= i)
+        throw std::out_of_range{"Vector::operator[]"};
+    return elem[i];
+}
+```
+
+::: {.fragment}
+Every member function gets its own `template<typename T>` prefix — it is a separate template, instantiated together with the class.
+:::
+
+## Using the Template
+
+```cpp
+Vector<char> vc(200);               // vector of 200 characters
+Vector<std::string> vs(17);         // vector of 17 strings
+Vector<std::list<int>> vli(45);     // vector of 45 lists of integers
+```
+
+::: {.incremental}
+- The `>>` in `Vector<list<int>>` closes two nested template argument lists — it is not a misplaced `>>` operator (this needed its own special-case rule in the grammar before C++11!)
+- A function can take any instantiation of `Vector` as a parameter:
+:::
+
+```cpp
+void write(const Vector<std::string>& vs)
+{
+    for (int i = 0; i != vs.size(); ++i)
+        std::cout << vs[i] << '\n';
+}
+```
+
+## Supporting Range-for
+
+To use `for (auto& s : vs)`, a container needs `begin()`/`end()`:
+
+```cpp
+template<typename T>
+T* begin(Vector<T>& x)
+{
+    return x.size() ? &x[0] : nullptr;   // pointer to first element, or nullptr
+}
+
+template<typename T>
+T* end(Vector<T>& x)
+{
+    return begin(x) + x.size();          // pointer to one-past-last element
+}
+
+void f2(Vector<std::string>& vs)
+{
+    for (auto& s : vs)
+        std::cout << s << '\n';
+}
+```
+
+---
+
+# Value Template Parameters
+
+## Not Just Types
+
+::: {.incremental}
+- In addition to type arguments, a template can take **value** arguments
+- Templates are a compile-time mechanism — no runtime overhead compared to hand-written code
+- `Vector<double>` generates code just as good as a hand-written `double`-only version (often better — the standard library has had far more effort put into it)
+:::
+
+## A Fixed-Size Buffer
+
+```cpp
+template<typename T, int N>
+struct Buffer {
+    using value_type = T;
+    constexpr int size() { return N; }
+    T data[N];
+    // ...
+};
+```
+
+::: {.incremental}
+- `value_type` and `size()` give read-only access to the template arguments
+- Value arguments let you create arbitrarily sized buffers **with no heap overhead**:
+:::
+
+```cpp
+Buffer<char, 1024> glob;        // global buffer (statically allocated)
+
+void fct() {
+    Buffer<int, 10> buf;         // local buffer (on the stack)
+    // ...
+}
+```
+
+## In the Game Engine
+
+::: {.incremental}
+- A fixed-capacity component pool is exactly a `Buffer<T, N>`: no allocation, cache-friendly, size known at compile time
+- `spawn<T>(...)` on the engine's `Level` class is itself a function template — one `spawn` works for every `Actor`-derived type you write
+- Math types (`Vec2`, `Vec3`) and small fixed-size containers in an engine are almost always templates, for the same reason: one correct implementation, instantiated for every type that needs it
+:::
+
+---
+
+# Concepts and Generic Programming
+
+## What Are Templates For?
+
+::: {.incremental}
+- **Generic programming**: designing, implementing, and using algorithms that work for a *wide variety* of types
+- "General" means an algorithm accepts any type that meets its requirements — nothing more is assumed
+- The template is C++'s main language support for generic programming
+- Templates provide **compile-time parametric polymorphism** — as opposed to the runtime polymorphism of virtual functions
+:::
+
+## What Templates Offer
+
+::: {.incremental}
+- Passing types (and values, and other templates) as arguments **without loss of information** — excellent opportunities for the compiler to inline
+- **Delayed type checking**, done at instantiation time — lets the compiler weave together information from different contexts
+- Passing constant values as arguments — enabling **compile-time computation**
+:::
+
+---
+
+# Summary
+
+## Key Takeaways
+
+::: {.incremental}
+- A template parameterizes a class or function over types and/or values
+- Instantiation happens at compile time: zero runtime cost compared to hand-written code
+- Generic programming with templates underlies most of the standard library — and most of a game engine's reusable building blocks (containers, smart pointers, math types)
+- You have already been using templates throughout this course: `std::unique_ptr<T>`, `std::vector<T>`, and your own `spawn<T>()` are all templates
+:::
+
+---
+
+# Questions?
+
+::: {.r-fit-text}
+Thank you for following along!
+:::
